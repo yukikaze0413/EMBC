@@ -47,6 +47,9 @@ TRACE scores each length- and corpus-matched candidate sentence $c$ by aligning 
 │   ├── glim_build_data_zuco.py       # Full ZuCo sentence-level EEG preparation for GLIM
 │   ├── glim_zuco.py                  # Official GLIM training & locked test scoring
 │   ├── compare_glim_v2.py            # Paired TRACE vs. GLIM crossed-bootstrap comparison
+│   ├── e2t_build_data_zuco.py        # Official Wang & Ji (2022) EEG-To-Text full-ZuCo prep
+│   ├── e2t_zuco.py                   # Official BrainTranslator training & locked test scoring
+│   ├── compare_all_baselines.py      # 3-way TRACE vs. GLIM vs. EEG-To-Text comparison
 │   ├── loso_v2.py                    # 30-reader leave-one-subject-out (k = 0..all) transfer
 │   ├── duration_v2.py                # Fixation-duration residualisation controls
 │   ├── noise_v2.py                   # Pure-noise controls (zero, Gauss infer, Gauss retrain)
@@ -63,6 +66,7 @@ TRACE scores each length- and corpus-matched candidate sentence $c$ by aligning 
 
 - **Primary TRACE environment** (`hsb-eeg2text`): Python 3.10, PyTorch 2.5+, NumPy, SciPy, Pandas, scikit-learn, `transformers`, `spaCy` (`en_core_web_sm`), `wordfreq`.
 - **GLIM comparison environment** (`external/venv_glim`): isolated environment matching official [GLIM](https://github.com/CNC-Lab/GLIM) dependencies (`lightning`, `transformers`, local `flan-t5-large` snapshot).
+- **EEG-To-Text comparison environment** (`external/venv_e2t`): isolated environment matching official [EEG-To-Text](https://github.com/MikeWangWZHL/EEG-To-Text) dependencies (`transformers`, `h5py`, local `facebook/bart-large` snapshot).
 
 ## Reproducing the Experiments
 
@@ -86,11 +90,18 @@ python experiments/dev_v2_cv.py        # 5-fold CV & stream fusion weights
 python experiments/test_v2.py          # Locked test evaluation (303 sents, 5,125 recs)
 ```
 
-### 3. Official GLIM Baseline Comparison
+### 3. Official GLIM & EEG-To-Text (BrainTranslator) Baseline Comparisons
 ```bash
+# Official GLIM
 python experiments/glim_build_data_zuco.py
 external/venv_glim/bin/python experiments/glim_zuco.py
 python experiments/compare_glim_v2.py
+
+# Official Wang & Ji (AAAI 2022) EEG-To-Text (BrainTranslator)
+python experiments/e2t_build_data_zuco.py --export-manifest
+external/venv_e2t/bin/python experiments/e2t_build_data_zuco.py
+external/venv_e2t/bin/python experiments/e2t_zuco.py --epochs 30 --skip-gen
+python experiments/compare_all_baselines.py
 ```
 
 ### 4. Generalization, Shortcut & Length-Bias Audits
