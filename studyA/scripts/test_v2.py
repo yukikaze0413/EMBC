@@ -300,9 +300,13 @@ def main():
             rows.append(r)
 
     df_v2 = pd.DataFrame(rows)
-    # Concatenate with reference runs (L0, A, AH) from test_hier for exact paired crossed CIs!
-    df_ref = pd.read_pickle(S / "runs/test_hier/per_recording.pkl")
-    df = pd.concat([df_ref, df_v2], ignore_index=True)
+    # Concatenate with optional reference runs (L0, A, AH) from test_hier if present
+    ref_path = S / "runs/test_hier/per_recording.pkl"
+    if ref_path.exists():
+        df_ref = pd.read_pickle(ref_path)
+        df = pd.concat([df_ref, df_v2], ignore_index=True)
+    else:
+        df = df_v2
     df.to_pickle(OUT / "per_recording.pkl")
 
     # Crossed sentence x reader bootstrap (4,000 replicates)
@@ -313,7 +317,7 @@ def main():
     X_mat = lambda m, c: cb.matrix(piv[m], c)
     by_st = {"all": None, **{st: [s for s in sents if stratum[s] == st] for st in ("SR", "WIKI")}}
 
-    all_methods = ("L0", "A", "AH", "V2_noSR", "V2_single", "V2_jw3", "V2_jw5", "V2_band", "V2")
+    all_methods = tuple(m for m in ("L0", "A", "AH", "V2_noSR", "V2_single", "V2_jw3", "V2_jw5", "V2_band", "V2") if m in piv)
     res = {
         "code_sha256": code_sha,
         "fusion_weights": w_v2,
@@ -342,6 +346,8 @@ def main():
                                                                  (-1, X_mat(m, f"{src}:ctrl_b{pk}"))], ss)
             for a, b in (("V2", "AH"), ("V2", "A"), ("V2", "L0"), ("V2", "V2_noSR"), ("V2", "V2_single"),
                          ("V2_single", "AH"), ("V2_single", "V2_noSR"), ("V2_single", "A")):
+                if a not in piv or b not in piv:
+                    continue
                 res[f"{a}-{b}{pk}:{st}"] = cb.stat([(1, X_mat(a, f"real{pk}")), (-1, X_mat(b, f"real{pk}"))], ss)
                 res[f"{a}-{b}:real-near{pk}:{st}"] = cb.stat(
                     [(1, X_mat(a, f"real@near{pk}")), (-1, X_mat(a, f"near{pk}")),
@@ -355,6 +361,8 @@ def main():
 
     # Per-subject improvement counts
     for a, b in (("V2", "AH"), ("V2", "A"), ("V2", "L0"), ("V2_single", "AH"), ("V2_single", "V2_noSR")):
+        if a not in piv or b not in piv:
+            continue
         sa = df[df.method == a].set_index("rec")["real"]
         sb = df[df.method == b].set_index("rec")["real"]
         su = (sa - sb.reindex(sa.index)).groupby(sa.index.map(reader)).mean()
@@ -388,9 +396,11 @@ def main():
         "V2-AH:all", "V2-A:all", "V2-L0:all", "V2-V2_noSR:all", "V2_single-AH:all", "V2_single-V2_noSR:all",
         "mask_a:near:V2:all", "mask_b:near:V2:all", "mask_a:donor:V2:all", "mask_b:donor:V2:all",
     ):
+        if k not in res:
+            continue
         v = res[k]
         print(f"  {k:28s}: {v['est']:+.4f}  crossed 95% CI [{v['ci_crossed'][0]:+.4f}, {v['ci_crossed'][1]:+.4f}]", flush=True)
-    print("  Top-1 (sent):", {m: round(res[f"top1:{m}:all"], 4) for m in ("L0", "A", "AH", "V2_noSR", "V2_single", "V2")}, flush=True)
+    print("  Top-1 (sent):", {m: round(res[f"top1:{m}:all"], 4) for m in all_methods}, flush=True)
     print("  Subjects improved:", {k: v for k, v in res.items() if k.startswith("subjects_improved:")}, flush=True)
     print("  Accum V2:", {k: round(res[f"accum:V2:k{k}"]["nra"], 4) for k in (1, 2, 4, 8)}, flush=True)
     print(f"\nSaved all outputs to {OUT} ({res['minutes']:.1f} min)", flush=True)

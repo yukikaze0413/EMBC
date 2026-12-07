@@ -13,9 +13,14 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 import e2t.io_zuco as io  # noqa: E402
 
-io.check_allowed = lambda path: None          # study A only
-import build_words as bw  # noqa: E402
+def main():
+    io.check_allowed = lambda path: None          # study A only
+    import build_words as bw  # noqa: E402
 
-bw.TASKS = (("zuco1.0", "task3-TSR"), ("zuco2.0", "task3-TSR"))
-sys.argv = [sys.argv[0], "--out", str(ROOT / "studyA" / "data" / "words"), "--workers", "4"]
-bw.main()
+    bw.TASKS = (("zuco1.0", "task3-TSR"), ("zuco2.0", "task3-TSR"))
+    sys.argv = [sys.argv[0], "--out", str(ROOT / "studyA" / "data" / "words"), "--workers", "4"]
+    bw.main()
+
+
+if __name__ == "__main__":
+    main()
