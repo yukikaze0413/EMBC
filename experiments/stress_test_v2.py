@@ -1,4 +1,4 @@
-"""Methodological stress-test suite for TRACE on the locked Study A test set (303 sentences, 5,125 recordings).
+"""Methodological stress-test suite for TRACE on the locked full ZuCo 1.0+2.0 test set (303 sentences, 5,125 recordings).
 
 Directly tests the 4 core methodological vulnerabilities using the exact single-model TRACE (jw3, seed 0)
 as a clean, unconfounded baseline (zero ensemble confounding) and 4,000 crossed sentence x reader bootstrap:
@@ -21,7 +21,7 @@ as a clean, unconfounded baseline (zero ensemble confounding) and 4,000 crossed 
                            same word-level Joint 576 EEG and 15-d text inputs.
 
 Usage:
-  python studyA/scripts/stress_test_v2.py -> studyA/runs/stress_test_v2/results.json
+  python experiments/stress_test_v2.py -> experiments/runs/stress_test_v2/results.json
 """
 from __future__ import annotations
 
@@ -36,8 +36,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as nnF
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / "studyA/scripts"), str(ROOT / "scripts"), str(ROOT)]
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "experiments"), str(ROOT / "scripts"), str(ROOT)]
 from crossed_bootstrap import Crossed  # noqa: E402
 from e2t.decode import make_pools, rich_terms, signal_matrix, signal_ok, subject_zscore  # noqa: E402
 from e2t.features import NUISANCE, TextFeaturizer, text_feature_table  # noqa: E402
@@ -46,7 +46,7 @@ from dev_v2_cv import JOINT_LAMS, JOINT_SPEC, RES_KW, fit_ridge_eb_gpu  # noqa: 
 from duration_v2 import gpu_pca  # noqa: E402
 from test_v2 import score_test_stream  # noqa: E402
 
-S = ROOT / "studyA"
+S = ROOT / "experiments"
 OUT = S / "runs" / "stress_test_v2"
 DEV = torch.device("cuda:0")
 

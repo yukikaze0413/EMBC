@@ -1,4 +1,4 @@
-"""Paired comparison of TRACE-v2 (V2, V2_single, V2_noSR) + AH/A/L0 vs official GLIM on common Study A test recordings."""
+"""Paired comparison of TRACE-v2 (V2, V2_single, V2_noSR) + AH/A/L0 vs official GLIM on common full ZuCo 1.0+2.0 test recordings."""
 from __future__ import annotations
 
 import json
@@ -9,14 +9,14 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT), str(ROOT / "scripts"), str(ROOT / "studyA/scripts")]
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts"), str(ROOT / "experiments")]
 from trace_core import nra  # noqa: E402
 from crossed_bootstrap import Crossed  # noqa: E402
 from e2t.baselines import center_loo  # noqa: E402
 from e2t.decode import make_pools  # noqa: E402
 
-S = ROOT / "studyA"
+S = ROOT / "experiments"
 OUT = S / "runs" / "compare_glim_v2"
 
 

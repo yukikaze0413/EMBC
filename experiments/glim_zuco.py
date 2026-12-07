@@ -1,13 +1,13 @@
-"""Study A (PROTOCOL.md part 4): official GLIM trained on the Study A split, scored on the Study A test set.
+"""full ZuCo 1.0+2.0 (PROTOCOL.md part 4): official GLIM trained on the full ZuCo 1.0+2.0 split, scored on the full ZuCo 1.0+2.0 test set.
 
 Reuses the EMBC3 GLIM driver (scripts/glim_run.py: model, hyper-parameters, data module, training loop,
-retrieval scoring) with the Study A data. Differences: task prompts follow GLIM's own convention (<TSR> for
+retrieval scoring) with the full ZuCo 1.0+2.0 data. Differences: task prompts follow GLIM's own convention (<TSR> for
 task3, <NR> otherwise) in training and testing; 60 epochs (best EMBC3 dev epoch, extension.json); no noise
 model; recordings without GLIM targets are not used for training. The test set is scored once: real EEG,
 temporal-neighbour EEG, same-subject same-length donor EEG, and (descriptive) real/neighbour EEG with the
 task prompt forced to <NR>. Run with external/venv_glim/bin/python.
 
-  glim_studyA.py [--smoke] [--resume]   -> studyA/runs/glim/glim_test.pkl
+  glim_zuco.py [--smoke] [--resume]   -> experiments/runs/glim/glim_test.pkl
 """
 from __future__ import annotations
 
@@ -22,13 +22,13 @@ import numpy as np
 import pandas as pd
 import torch
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import glim_run as G  # noqa: E402
 from e2t.baselines import center_loo, donors_for, nra_of  # noqa: E402
 from e2t.decode import make_pools  # noqa: E402
 
-S = ROOT / "studyA"
+S = ROOT / "experiments"
 G.OUT = S / "runs" / "glim"
 G.EEG = np.load(S / "data" / "glim" / "eeg.npy", mmap_mode="r")      # read by G.materialise (and workers)
 EPOCHS = 60

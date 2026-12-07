@@ -21,8 +21,8 @@ from sklearn.covariance import ledoit_wolf_shrinkage
 from e2t.decode import make_pools, signal_matrix, signal_ok, subject_zscore
 from e2t.features import TextFeaturizer, text_feature_table
 
-ROOT = Path(__file__).resolve().parents[2]
-S = ROOT / "studyA"
+ROOT = Path(__file__).resolve().parents[1]
+S = ROOT / "experiments"
 DEV = torch.device("cuda:0")
 
 
@@ -173,7 +173,7 @@ def build_text_inputs(reg, t, hid12, hid20, train_sids, rich: bool = False):
 
 
 def load_dev():
-    """Load Study A development split only (strictly excludes locked test sentences)."""
+    """Load full ZuCo 1.0+2.0 development split only (strictly excludes locked test sentences)."""
     words = pd.read_pickle(S / "data/prepared/words.pkl")
     words = words[words["split"] == "dev"].reset_index(drop=True)
     arrays = {k: np.load(S / f"data/prepared/{k}.npy", mmap_mode="r") for k in ("frp", "band_trt", "band_ffd")}

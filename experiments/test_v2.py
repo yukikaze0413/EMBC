@@ -1,17 +1,17 @@
 """Official locked-test evaluation for TRACE-v2 (3-Stream + Single-Model + Shared-Only Ablation).
 
 Protocol transparency:
-  This is the third evaluation on the Study A locked test set, following (1) first test run (L0, A)
+  This is the third evaluation on the full ZuCo 1.0+2.0 locked test set, following (1) first test run (L0, A)
   and (2) second test run (TRACE-AH). All TRACE-v2 architecture, regularization, Empirical-Bayes
   precision hyperparameters, and 3-stream fusion weights were selected and frozen strictly on
-  5-fold development CV (studyA/runs/dev_opt_v2/) before running this script.
+  5-fold development CV (experiments/runs/dev_opt_v2/) before running this script.
 
 Models fitted strictly on all 1,227 development sentences and evaluated on all 303 scorable test
 sentences (5,125 recordings, 30 readers):
   - V2        : 3-Stream TRACE-v2 (5x jw3 + 5x jw5 + 3x full-coverage band64), fused with dev OOF weights
   - V2_single : Single-model zero-ensemble jw3 (seed 0) with within-rec Ridge D_u + EB P_u
   - V2_noSR   : Shared-only ablation of jw3 (seed 0) with D_u = 0, P_u = P_0 (isolates adaptation gain)
-  - References: L0, A, AH loaded verbatim from studyA/runs/test_hier/per_recording.pkl for paired crossed CIs.
+  - References: L0, A, AH loaded verbatim from experiments/runs/test_hier/per_recording.pkl for paired crossed CIs.
 
 Controls (100% identical to test_hier.py):
   real, @unseen, perm (20x), near, donor, mask_a (shared fixations), mask_b (target fixation mask),
@@ -19,7 +19,7 @@ Controls (100% identical to test_hier.py):
   bootstrap (4,000 replicates).
 
 Usage:
-  python studyA/scripts/test_v2.py  -> studyA/runs/test_v2/{results.json, per_recording.pkl, raw_scores.pkl}
+  python experiments/test_v2.py  -> experiments/runs/test_v2/{results.json, per_recording.pkl, raw_scores.pkl}
 """
 from __future__ import annotations
 
@@ -34,8 +34,8 @@ import numpy as np
 import pandas as pd
 import torch
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / "studyA/scripts"), str(ROOT / "scripts"), str(ROOT)]
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "experiments"), str(ROOT / "scripts"), str(ROOT)]
 from crossed_bootstrap import Crossed  # noqa: E402
 from e2t.decode import _seed, make_pools, subject_zscore  # noqa: E402
 from e2t.features import text_feature_table  # noqa: E402
@@ -43,7 +43,7 @@ from fusion_dev import fit_weights, pad  # noqa: E402
 from dev_v2_cv import JOINT_LAMS, JOINT_SPEC, N0_CORR, N0_VAR, RES_KW, fit_ridge_eb_gpu  # noqa: E402
 from trace_core import Fold4, build_text_inputs, corr_lw_precision, nra, rec_center_np, train_res, wsc  # noqa: E402
 
-S = ROOT / "studyA"
+S = ROOT / "experiments"
 OUT = S / "runs" / "test_v2"
 DEV = torch.device("cuda:0")
 N_PERM = 20

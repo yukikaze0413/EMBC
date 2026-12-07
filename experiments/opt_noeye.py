@@ -1,6 +1,6 @@
 """Path-1 Dev-Only Probe: 100% Eye-Tracking-Free, Unsegmented Sentence EEG Decoding with Zero Shortcuts.
 
-Uses ONLY the raw unsegmented sentence-level 128 Hz EEG in studyA/data/glim/{eeg.npy, meta.pkl}
+Uses ONLY the raw unsegmented sentence-level 128 Hz EEG in experiments/data/glim/{eeg.npy, meta.pkl}
 (zero eye tracking, zero word segmentation), strictly restricted to split == 'dev' (Fold 0 eval,
 Folds 1-4 train).
 
@@ -34,13 +34,13 @@ import torch.nn as nn
 import torch.nn.functional as nnF
 from sklearn.covariance import ledoit_wolf_shrinkage
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / "studyA/scripts"), str(ROOT / "scripts"), str(ROOT)]
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "experiments"), str(ROOT / "scripts"), str(ROOT)]
 from e2t.decode import make_pools, subject_zscore  # noqa: E402
 from e2t.features import text_feature_table  # noqa: E402
 from trace_core import ResEnc, build_text_inputs, corr_lw_precision, fuse_weighted, rec_center_np  # noqa: E402
 
-S = ROOT / "studyA"
+S = ROOT / "experiments"
 OUT = S / "runs" / "dev_opt_noeye"
 DEV = torch.device("cuda:0")
 FS = 128.0

@@ -12,10 +12,10 @@ For each held-out reader u in turn:
   - Score u's locked test-sentence recordings (real & temporal-neighbour near), fused with the
     locked dev 3-stream conditional-logit weights.
 
-Checkpoints per subject in studyA/runs/loso_v2/subjects/ so runs are resumable.
+Checkpoints per subject in experiments/runs/loso_v2/subjects/ so runs are resumable.
 
 Usage:
-  python studyA/scripts/loso_v2.py   -> studyA/runs/loso_v2/{summary.json, per_subject_curve.csv, subjects/*.pkl}
+  python experiments/loso_v2.py   -> experiments/runs/loso_v2/{summary.json, per_subject_curve.csv, subjects/*.pkl}
 """
 from __future__ import annotations
 
@@ -30,8 +30,8 @@ import pandas as pd
 import torch
 from sklearn.covariance import ledoit_wolf_shrinkage
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / "studyA/scripts"), str(ROOT / "scripts"), str(ROOT)]
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "experiments"), str(ROOT / "scripts"), str(ROOT)]
 from e2t.decode import make_pools, signal_matrix, signal_ok, subject_zscore  # noqa: E402
 from e2t.features import text_feature_table  # noqa: E402
 from trace_core import build_text_inputs, rec_center_np, train_res  # noqa: E402
@@ -39,7 +39,7 @@ from dev_v2_cv import JOINT_LAMS, JOINT_SPEC, N0_CORR, N0_VAR, RES_KW  # noqa: E
 from duration_v2 import gpu_pca  # noqa: E402
 from test_v2 import fit_dev_3stream_weights  # noqa: E402
 
-S = ROOT / "studyA"
+S = ROOT / "experiments"
 OUT = S / "runs" / "loso_v2"
 DEV = torch.device("cuda:0")
 KS = (0, 5, 10, 20, 50, 100, 200, 400, -1)

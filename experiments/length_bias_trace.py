@@ -1,4 +1,4 @@
-"""Part A: Length-stratified & character-length-matched subpool audit for TRACE (Study A locked test).
+"""Part A: Length-stratified & character-length-matched subpool audit for TRACE (full ZuCo 1.0+2.0 locked test).
 
 Directly addresses Tenedios & Moshfeghi (NeurIPS 2026) length-bias diagnostics in the reading-EEG setting:
   1. Length-stratified evaluation by sentence word count (n_words quartiles), fixated word count (|F| quartiles),
@@ -9,7 +9,7 @@ Directly addresses Tenedios & Moshfeghi (NeurIPS 2026) length-bias diagnostics i
   3. Comparison against a pure reading-time -> character-length oracle heuristic within same-n_words pools.
 
 Zero retraining; reads locked test_v2/raw_scores.pkl and per_recording.pkl.
-Outputs -> studyA/runs/length_bias_audit/partA_trace.json
+Outputs -> experiments/runs/length_bias_audit/partA_trace.json
 """
 from __future__ import annotations
 
@@ -21,12 +21,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / "studyA/scripts"), str(ROOT / "scripts"), str(ROOT)]
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "experiments"), str(ROOT / "scripts"), str(ROOT)]
 from crossed_bootstrap import Crossed  # noqa: E402
 from trace_core import nra  # noqa: E402
 
-S = ROOT / "studyA"
+S = ROOT / "experiments"
 OUT = S / "runs" / "length_bias_audit"
 
 

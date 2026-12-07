@@ -1,12 +1,12 @@
-"""Study A (PROTOCOL.md part 4): GLIM inputs for the Study A recordings and split.
+"""full ZuCo 1.0+2.0 (PROTOCOL.md part 4): GLIM inputs for the full ZuCo 1.0+2.0 recordings and split.
 
 Same EEG processing as scripts/glim_build_data.py (GLIM's official sentence-level preprocessing; its `process`
-function is reused unchanged). Differences, all required by Study A: TSR files are allowed (Study A only),
-paths point to studyA/, and TSR recordings get GLIM's own task key 'task3' (prompt <TSR>), SR 'task1', NR 'task2'.
+function is reused unchanged). Differences, all required by full ZuCo 1.0+2.0: TSR files are allowed (full ZuCo 1.0+2.0 only),
+paths point to experiments/, and TSR recordings get GLIM's own task key 'task3' (prompt <TSR>), SR 'task1', NR 'task2'.
 Recordings whose text is not in GLIM's label table keep their EEG (they can be scored) but are flagged
 label_matched=False and are not used for training.
 
-  python studyA/scripts/glim_build_data_studyA.py   -> studyA/data/glim/{eeg.npy, meta.pkl, summary.json}
+  python experiments/glim_build_data_zuco.py   -> experiments/data/glim/{eeg.npy, meta.pkl, summary.json}
 """
 from __future__ import annotations
 
@@ -18,13 +18,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT))
 import glim_build_data as bd  # noqa: E402
 
-bd.check_allowed = lambda path: None          # Study A uses TSR (user decision, PROTOCOL.md part 1)
-S = ROOT / "studyA"
+bd.check_allowed = lambda path: None          # full ZuCo 1.0+2.0 uses TSR (user decision, PROTOCOL.md part 1)
+S = ROOT / "experiments"
 OUT = S / "data" / "glim"
 TASK_KEY = {"task1-SR": "task1", "task2-NR": "task2", "task3-TSR": "task3"}
 

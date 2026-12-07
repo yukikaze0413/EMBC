@@ -26,12 +26,12 @@ import pandas as pd
 import torch
 from sklearn.covariance import ledoit_wolf_shrinkage
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / "studyA/scripts"), str(ROOT / "scripts"), str(ROOT)]
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "experiments"), str(ROOT / "scripts"), str(ROOT)]
 from fusion_dev import evaluate, fit_weights, pad  # noqa: E402
 from trace_core import Fold4, build_text_inputs, load_dev, rec_center_np, sent_boot, train_res  # noqa: E402
 
-S = ROOT / "studyA"
+S = ROOT / "experiments"
 OUT = S / "runs" / "dev_opt_v2"
 DEV = torch.device("cuda:0")
 

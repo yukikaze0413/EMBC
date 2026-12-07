@@ -1,7 +1,7 @@
-"""Part B: Length-Matched Gaussian Noise diagnostic on trained Study A GLIM (Tenedios & Moshfeghi 2026 protocol).
+"""Part B: Length-Matched Gaussian Noise diagnostic on trained full ZuCo 1.0+2.0 GLIM (Tenedios & Moshfeghi 2026 protocol).
 
-Loads the exact locked Study A GLIM checkpoint (studyA/runs/glim/final_real/checkpoints/epoch=59.ckpt) and runs
-inference-only noise controls on the locked Study A test set (zero retraining):
+Loads the exact locked full ZuCo 1.0+2.0 GLIM checkpoint (experiments/runs/glim/final_real/checkpoints/epoch=59.ckpt) and runs
+inference-only noise controls on the locked full ZuCo 1.0+2.0 test set (zero retraining):
   1. real_verify       : Real EEG (sanity check against saved glim_test.pkl)
   2. len_noise_dist    : Length-Matched Gaussian Noise drawn from empirical per-channel test signal N(mu_c, sigma_c^2)
                          ONLY on [:eeg_len, :104], preserving zero-padding [eeg_len:]==0 and mask m[:eeg_len]=1 (5 draws)
@@ -10,8 +10,8 @@ inference-only noise controls on the locked Study A test set (zero retraining):
   5. zero_mask         : All-zero EEG with real length mask m[:eeg_len]=1 (pure attention-mask / padding boundary cue)
 Also evaluates (2) and (4) with task prompt forced to <NR> to isolate task-prompt vs length-mask effects.
 
-Run with: external/venv_glim/bin/python studyA/scripts/length_bias_glim.py
-Outputs -> studyA/runs/length_bias_audit/partB_glim.json
+Run with: external/venv_glim/bin/python experiments/length_bias_glim.py
+Outputs -> experiments/runs/length_bias_audit/partB_glim.json
 """
 from __future__ import annotations
 
@@ -25,15 +25,15 @@ import numpy as np
 import pandas as pd
 import torch
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "studyA/scripts"), str(ROOT)]
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "experiments"), str(ROOT)]
 import glim_run as G  # noqa: E402
 from crossed_bootstrap import Crossed  # noqa: E402
 from e2t.baselines import center_loo  # noqa: E402
 from e2t.decode import make_pools  # noqa: E402
 from trace_core import nra  # noqa: E402
 
-S = ROOT / "studyA"
+S = ROOT / "experiments"
 OUT = S / "runs" / "length_bias_audit"
 CKPT = S / "runs" / "glim" / "final_real" / "checkpoints" / "epoch=59.ckpt"
 N_DRAWS = 5

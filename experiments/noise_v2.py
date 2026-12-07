@@ -1,4 +1,4 @@
-"""Pure-noise ablations / controls (Jo et al. 2024/2026) for final TRACE on the locked Study A test set.
+"""Pure-noise ablations / controls (Jo et al. 2024/2026) for final TRACE on the locked full ZuCo 1.0+2.0 test set.
 
 Evaluates three strict pure-noise controls preserving the EXACT real fixation masks F of all 5,125 test recordings:
   1. zero_eeg      : Replace test EEG with all zeros (exact tie -> 0.5000).
@@ -10,7 +10,7 @@ Evaluates three strict pure-noise controls preserving the EXACT real fixation ma
 Also reports exact donor-EEG level from test_v2/per_recording.pkl for completeness.
 
 Usage:
-  python studyA/scripts/noise_v2.py -> studyA/runs/noise_v2/results.json
+  python experiments/noise_v2.py -> experiments/runs/noise_v2/results.json
 """
 from __future__ import annotations
 
@@ -23,15 +23,15 @@ import numpy as np
 import pandas as pd
 import torch
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / "studyA/scripts"), str(ROOT / "scripts"), str(ROOT)]
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "experiments"), str(ROOT / "scripts"), str(ROOT)]
 from crossed_bootstrap import Crossed  # noqa: E402
 from e2t.decode import _seed  # noqa: E402
 from e2t.features import text_feature_table  # noqa: E402
 from dev_v2_cv import JOINT_LAMS, JOINT_SPEC, RES_KW, fit_ridge_eb_gpu  # noqa: E402
 from trace_core import Fold4, build_text_inputs, nra, train_res, wsc  # noqa: E402
 
-S = ROOT / "studyA"
+S = ROOT / "experiments"
 OUT = S / "runs" / "noise_v2"
 DEV = torch.device("cuda:0")
 N_DRAWS = 20

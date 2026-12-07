@@ -1,5 +1,5 @@
-"""Study A, stage 2: canonical sentence registry and frozen split over the COMPLETE ZuCo corpus (SR, NR, TSR;
-strata SR vs WIKI = NR+TSR Wikipedia sentences; seed 20261125; see studyA/PROTOCOL.md). Copied from
+"""full ZuCo 1.0+2.0, stage 2: canonical sentence registry and frozen split over the COMPLETE ZuCo corpus (SR, NR, TSR;
+strata SR vs WIKI = NR+TSR Wikipedia sentences; seed 20261125; see README.md). Copied from
 scripts/make_registry.py; only the seed, the paths, the import root and the stratum rule are changed.
 
 Original description:
@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from e2t.corpus import load_corpus  # noqa: E402
 
 SEED = 20261125
@@ -32,8 +32,8 @@ N_FOLDS = 5
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--words", type=Path, default=Path("studyA/data/words"))
-    ap.add_argument("--out", type=Path, default=Path("studyA/data/registry"))
+    ap.add_argument("--words", type=Path, default=Path("experiments/data/words"))
+    ap.add_argument("--out", type=Path, default=Path("experiments/data/registry"))
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)
     words, sents, _, _ = load_corpus(args.words, with_frp=False, with_bands=False)
@@ -56,7 +56,7 @@ def main():
             "n_subjects": grp["subject"].nunique(),
         })
     reg = pd.DataFrame(rows)
-    reg["stratum"] = np.where(reg["tasks"].str.split("+").apply(lambda t: "SR" in t), "SR", "WIKI")   # study A: SR vs Wikipedia (NR + TSR); exact task match ("TSR" contains "SR")
+    reg["stratum"] = np.where(reg["tasks"].str.split("+").apply(lambda t: "SR" in t), "SR", "WIKI")   # full ZuCo 1.0+2.0: SR vs Wikipedia (NR + TSR); exact task match ("TSR" contains "SR")
     rng = np.random.default_rng(SEED)
     reg["split"] = "dev"
     reg["fold"] = -1

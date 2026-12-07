@@ -11,7 +11,7 @@ Variants:
   - both : FRP, Band_TRT, and Band_FFD all duration-residualised
 
 Usage:
-  python studyA/scripts/duration_v2.py  -> studyA/runs/duration_v2/results.json
+  python experiments/duration_v2.py  -> experiments/runs/duration_v2/results.json
 """
 from __future__ import annotations
 
@@ -24,8 +24,8 @@ import numpy as np
 import pandas as pd
 import torch
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / "studyA/scripts"), str(ROOT / "scripts"), str(ROOT)]
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "experiments"), str(ROOT / "scripts"), str(ROOT)]
 from crossed_bootstrap import Crossed  # noqa: E402
 from e2t.decode import make_pools, signal_matrix, signal_ok, subject_zscore  # noqa: E402
 from e2t.features import GAZE_Y, text_feature_table  # noqa: E402
@@ -33,7 +33,7 @@ from trace_core import build_text_inputs, rec_center_np, train_res  # noqa: E402
 from dev_v2_cv import JOINT_LAMS, JOINT_SPEC, RES_KW, fit_ridge_eb_gpu  # noqa: E402
 from test_v2 import fit_dev_3stream_weights  # noqa: E402
 
-S = ROOT / "studyA"
+S = ROOT / "experiments"
 OUT = S / "runs" / "duration_v2"
 DEV = torch.device("cuda:0")
 

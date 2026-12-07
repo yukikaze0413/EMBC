@@ -16,11 +16,9 @@
 /scripts/*
 !/scripts/*.py
 
-!/studyA/
-/studyA/*
-!/studyA/scripts/
-/studyA/scripts/*
-!/studyA/scripts/*.py
+!/experiments/
+/experiments/*
+!/experiments/*.py
 
 !/tests/
 /tests/*

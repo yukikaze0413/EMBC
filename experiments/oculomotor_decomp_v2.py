@@ -1,6 +1,6 @@
 """Factorized oculomotor/position residualisation decomposition + strictly causal LOSO zero-shot audit for TRACE.
 
-Part A — 7-arm per-subject residualisation decomposition on the locked Study A test set (303 sentences, 5,125 recs,
+Part A — 7-arm per-subject residualisation decomposition on the locked full ZuCo 1.0+2.0 test set (303 sentences, 5,125 recs,
          4,000 crossed sentence x reader bootstrap, single-model TRACE jw3 seed 0):
   G0_raw                 : Raw EEG reference (no residualisation)
   G1_durations           : Gaze durations only (log_ffd, log_gd, log_trt, log_nfix, log_dur1, prev/next dur + quadratics + refix)
@@ -19,7 +19,7 @@ Part B — Strictly causal unseen-reader (LOSO k=0) normalization audit across 6
     3. pop_scale_single     : 100% single-trial stateless (uses ONLY 29-subject raw training mean/std; ZERO data from u!)
 
 Usage:
-  python studyA/scripts/oculomotor_decomp_v2.py -> studyA/runs/oculomotor_decomp_v2/results.json
+  python experiments/oculomotor_decomp_v2.py -> experiments/runs/oculomotor_decomp_v2/results.json
 """
 from __future__ import annotations
 
@@ -32,8 +32,8 @@ import numpy as np
 import pandas as pd
 import torch
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / "studyA/scripts"), str(ROOT / "scripts"), str(ROOT)]
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "experiments"), str(ROOT / "scripts"), str(ROOT)]
 from crossed_bootstrap import Crossed  # noqa: E402
 from e2t.decode import make_pools, signal_matrix, signal_ok, subject_zscore  # noqa: E402
 from e2t.features import text_feature_table  # noqa: E402
@@ -44,7 +44,7 @@ from loso_v2 import fit_population_prior  # noqa: E402
 from test_v2 import score_test_stream  # noqa: E402
 from stress_test_v2 import scores_to_rows  # noqa: E402
 
-S = ROOT / "studyA"
+S = ROOT / "experiments"
 OUT = S / "runs" / "oculomotor_decomp_v2"
 DEV = torch.device("cuda:0")
 
