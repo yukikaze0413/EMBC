@@ -28,11 +28,8 @@ from sklearn.covariance import ledoit_wolf_shrinkage
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "studyA/scripts"), str(ROOT / "scripts"), str(ROOT)]
-from dev_summary import load_deep, sent_boot, summarize as summarize_ah  # noqa: E402
 from fusion_dev import evaluate, fit_weights, pad  # noqa: E402
-from opt_trace import build_text_inputs, load_dev  # noqa: E402
-from opt_ah4 import Fold4, rec_center_np  # noqa: E402
-from opt_ah5 import train_res  # noqa: E402
+from trace_core import Fold4, build_text_inputs, load_dev, rec_center_np, sent_boot, train_res  # noqa: E402
 
 S = ROOT / "studyA"
 OUT = S / "runs" / "dev_opt_v2"
@@ -324,9 +321,6 @@ def main():
     words, arrays, reg, t, hid12, hid20 = load_dev()
     all_folds = [run_fold(f, words, arrays, reg, t, hid12, hid20) for f in range(5)]
 
-    # Load baseline TRACE-AH 5-fold dev results for exact paired comparison!
-    ah_sum, ah_per = summarize_ah(load_deep("dev_hier_deep", "A_HW_l100"))
-
     configs = {
         "V2_single_jw3_s0": ["jw3_s0"],
         "V2_5x_jw3": ["jw3"],
@@ -337,32 +331,16 @@ def main():
         "V2_10x_joint+band": ["jw3", "jw5", "band"],
         "V2_full_4stream": ["jw3", "jw5", "band", "frp"],
     }
-    report = {"baseline_AH": ah_sum, "models": {}, "paired_vs_AH": {}}
+    report = {"models": {}}
     print("\n==================== 5-FOLD DEV CV SUMMARY ====================", flush=True)
-    print(f"{'Baseline TRACE-AH':22s} | NRA={ah_sum['nra']:.4f} (sent {ah_sum['nra_sentmean']:.4f} "
-          f"[{ah_sum['nra_ci_sent'][0]:.4f},{ah_sum['nra_ci_sent'][1]:.4f}]) | top1={ah_sum['top1']:.4f} "
-          f"| near={ah_sum['near_nra']:.4f} | R-N={ah_sum['real_minus_near']:+.4f}", flush=True)
 
     for name, snames in configs.items():
-        sm, per = eval_streams(all_folds, snames)
+        sm, _ = eval_streams(all_folds, snames)
         report["models"][name] = sm
-        diff = (per["nra"] - ah_per["nra"].reindex(per.index)).dropna()
-        diff_sent = diff.groupby(per.loc[diff.index, "sid"]).mean()
-        diff_subj = diff.groupby(per.loc[diff.index, "subject"]).mean()
-        pinfo = {
-            "diff_rec": float(diff.mean()),
-            "diff_sent": float(diff_sent.mean()),
-            "ci_sent": sent_boot(diff_sent),
-            "n_subj_improved": int((diff_subj > 0).sum()),
-            "n_subj_total": int(len(diff_subj)),
-            "median_subj_diff": float(diff_subj.median()),
-        }
-        report["paired_vs_AH"][name] = pinfo
         print(f"{name:22s} | NRA={sm['nra']:.4f} (sent {sm['nra_sentmean']:.4f} "
               f"[{sm['nra_ci_sent'][0]:.4f},{sm['nra_ci_sent'][1]:.4f}]) | top1={sm['top1_sent']:.4f} "
-              f"| near={sm['near_nra']:.4f} | perm={sm['perm_nra']:.4f} | R-N={sm['real_minus_near']:+.4f} "
-              f"| vs AH {pinfo['diff_sent']:+.4f} [{pinfo['ci_sent'][0]:+.4f},{pinfo['ci_sent'][1]:+.4f}] "
-              f"({pinfo['n_subj_improved']}/{pinfo['n_subj_total']} subj)", flush=True)
+              f"| near={sm['near_nra']:.4f} | perm={sm['perm_nra']:.4f} | R-N={sm['real_minus_near']:+.4f}",
+              flush=True)
 
     (OUT / "dev_5fold_summary.json").write_text(json.dumps(report, indent=2, default=float))
     print("\nSaved:", OUT / "dev_5fold_summary.json", flush=True)

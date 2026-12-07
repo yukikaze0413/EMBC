@@ -18,7 +18,6 @@ import pandas as pd
 from scipy.optimize import minimize
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from analyze_dev import derive  # noqa: E402
 
 SETS = {
     "gaze": ["gaze"],
@@ -71,6 +70,7 @@ def evaluate(S, M, t, w):
 
 
 def main():
+    from analyze_dev import derive
     ap = argparse.ArgumentParser()
     ap.add_argument("run", type=Path)
     args = ap.parse_args()

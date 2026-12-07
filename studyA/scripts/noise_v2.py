@@ -28,11 +28,8 @@ sys.path[:0] = [str(ROOT / "studyA/scripts"), str(ROOT / "scripts"), str(ROOT)]
 from crossed_bootstrap import Crossed  # noqa: E402
 from e2t.decode import _seed  # noqa: E402
 from e2t.features import text_feature_table  # noqa: E402
-from opt_trace import build_text_inputs  # noqa: E402
-from opt_ah4 import Fold4  # noqa: E402
-from opt_ah5 import train_res  # noqa: E402
 from dev_v2_cv import JOINT_LAMS, JOINT_SPEC, RES_KW, fit_ridge_eb_gpu  # noqa: E402
-from test_eval import nra, wsc  # noqa: E402
+from trace_core import Fold4, build_text_inputs, nra, train_res, wsc  # noqa: E402
 
 S = ROOT / "studyA"
 OUT = S / "runs" / "noise_v2"

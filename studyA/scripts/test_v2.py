@@ -40,11 +40,8 @@ from crossed_bootstrap import Crossed  # noqa: E402
 from e2t.decode import _seed, make_pools, subject_zscore  # noqa: E402
 from e2t.features import text_feature_table  # noqa: E402
 from fusion_dev import fit_weights, pad  # noqa: E402
-from opt_trace import build_text_inputs  # noqa: E402
-from opt_ah4 import Fold4, rec_center_np  # noqa: E402
-from opt_ah5 import train_res  # noqa: E402
 from dev_v2_cv import JOINT_LAMS, JOINT_SPEC, N0_CORR, N0_VAR, RES_KW, fit_ridge_eb_gpu  # noqa: E402
-from test_eval import nra, wsc  # noqa: E402
+from trace_core import Fold4, build_text_inputs, corr_lw_precision, nra, rec_center_np, train_res, wsc  # noqa: E402
 
 S = ROOT / "studyA"
 OUT = S / "runs" / "test_v2"
@@ -74,7 +71,6 @@ def fit_pooled_precision_only(F: Fold4, H, W0, b0, mask):
     Phi = H[F.sid, F.pos]
     R = F.Y.astype(np.float64) - (Phi @ W0 + b0)
     resid = rec_center_np(R[mask], F.rec_id[mask], F.n_rec)
-    from opt_ah3 import corr_lw_precision
     P0, sh0 = corr_lw_precision(resid)
     D0 = np.zeros((F.n_subj, W0.shape[0], W0.shape[1]), np.float64)
     P_stack = np.broadcast_to(P0[None], (F.n_subj, P0.shape[0], P0.shape[1])).copy()

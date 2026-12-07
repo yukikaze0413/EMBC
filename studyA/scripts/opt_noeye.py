@@ -38,10 +38,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "studyA/scripts"), str(ROOT / "scripts"), str(ROOT)]
 from e2t.decode import make_pools, subject_zscore  # noqa: E402
 from e2t.features import text_feature_table  # noqa: E402
-from opt_trace import build_text_inputs  # noqa: E402
-from opt_ah3 import corr_lw_precision, fuse_weighted  # noqa: E402
-from opt_ah4 import rec_center_np  # noqa: E402
-from opt_ah5 import ResEnc  # noqa: E402
+from trace_core import ResEnc, build_text_inputs, corr_lw_precision, fuse_weighted, rec_center_np  # noqa: E402
 
 S = ROOT / "studyA"
 OUT = S / "runs" / "dev_opt_noeye"

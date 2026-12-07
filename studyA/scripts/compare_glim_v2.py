@@ -11,7 +11,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts"), str(ROOT / "studyA/scripts")]
-from compare_glim import nra  # noqa: E402
+from trace_core import nra  # noqa: E402
 from crossed_bootstrap import Crossed  # noqa: E402
 from e2t.baselines import center_loo  # noqa: E402
 from e2t.decode import make_pools  # noqa: E402

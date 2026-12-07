@@ -34,9 +34,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "studyA/scripts"), str(ROOT / "scripts"), str(ROOT)]
 from e2t.decode import make_pools, signal_matrix, signal_ok, subject_zscore  # noqa: E402
 from e2t.features import text_feature_table  # noqa: E402
-from opt_trace import build_text_inputs  # noqa: E402
-from opt_ah4 import rec_center_np  # noqa: E402
-from opt_ah5 import train_res  # noqa: E402
+from trace_core import build_text_inputs, rec_center_np, train_res  # noqa: E402
 from dev_v2_cv import JOINT_LAMS, JOINT_SPEC, N0_CORR, N0_VAR, RES_KW  # noqa: E402
 from duration_v2 import gpu_pca  # noqa: E402
 from test_v2 import fit_dev_3stream_weights  # noqa: E402
@@ -204,7 +202,8 @@ def calibrate_and_score_stream(F: LOSOFoldV2, H, nw, W0, b0, block_lams, draws_p
     for k, plans in draws_plan.items():
         for d, recs in enumerate(plans):
             if recs:
-                cal_i = np.concatenate([F.cal_rows[r] for r in recs if r in F.cal_rows])
+                parts = [F.cal_rows[r] for r in recs if r in F.cal_rows]
+                cal_i = np.concatenate(parts) if parts else np.array([], np.int64)
             else:
                 cal_i = np.array([], np.int64)
             nu = len(cal_i)
