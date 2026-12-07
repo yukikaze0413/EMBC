@@ -1,0 +1,31 @@
+# Allowlist only the latest TRACE experiment codebase (exclude archives, paper/docs/images, data, runs, external)
+/*
+
+!.gitignore
+
+!/assets/
+/assets/*
+!/assets/zuco_chanpos.csv
+
+!/e2t/
+/e2t/*
+!/e2t/*.py
+
+!/scripts/
+/scripts/*
+!/scripts/*.py
+
+!/studyA/
+/studyA/*
+!/studyA/scripts/
+/studyA/scripts/*
+!/studyA/scripts/*.py
+
+!/tests/
+/tests/*
+!/tests/*.py
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
